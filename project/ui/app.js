@@ -1,6 +1,4 @@
 // VisualAuth SaaS - Client Application
-const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP (no trailing space!)
-
 (function() {
     'use strict';
 
@@ -10,7 +8,7 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
     let countdownInterval = null;
     let emojis = [];
 
-    // DOM Elements (same as before)
+    // DOM Elements
     const screens = {
         loading: document.getElementById('loading-screen'),
         error: document.getElementById('error-screen'),
@@ -37,6 +35,7 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
 
     // Initialize
     function init() {
+        // Parse URL parameters
         const params = new URLSearchParams(window.location.search);
         const userId = params.get('userId');
         const redirectUrl = params.get('redirectUrl');
@@ -46,7 +45,10 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
             return;
         }
 
+        // Initialize session
         initializeSession(userId, redirectUrl);
+
+        // Bind events
         bindEvents();
     }
 
@@ -59,14 +61,13 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
         elements.faceBtn.addEventListener('click', stubBiometric);
     }
 
-    // API Calls - ONLY THESE FUNCTIONS CHANGED
+    // API Calls
     async function initializeSession(userId, redirectUrl) {
         try {
-            const response = await fetch(`${API_BASE}/api/auth/init`, {  // <-- CHANGED: added ${API_BASE}
+            const response = await fetch('/api/auth/init', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId, redirectUrl }),
-                credentials: 'include'  // <-- ADDED
+                body: JSON.stringify({ userId, redirectUrl })
             });
 
             const data = await response.json();
@@ -86,7 +87,7 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
 
     async function loadEmojis() {
         try {
-            const response = await fetch(`${API_BASE}/api/auth/emojis`);  // <-- CHANGED: added ${API_BASE}
+            const response = await fetch('/api/auth/emojis');
             const data = await response.json();
             emojis = data.emojis;
             renderEmojiGrid();
@@ -102,11 +103,10 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
         elements.verifyBtn.textContent = 'Verifying...';
 
         try {
-            const response = await fetch(`${API_BASE}/api/auth/verify`, {  // <-- CHANGED: added ${API_BASE}
+            const response = await fetch('/api/auth/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ pattern: selectedPattern }),
-                credentials: 'include'  // <-- ADDED
+                body: JSON.stringify({ pattern: selectedPattern })
             });
 
             const data = await response.json();
@@ -123,21 +123,21 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
 
     async function cancelAuth() {
         try {
-            await fetch(`${API_BASE}/api/auth/cancel`, {  // <-- CHANGED: added ${API_BASE}
+            await fetch('/api/auth/cancel', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include'  // <-- ADDED
+                headers: { 'Content-Type': 'application/json' }
             });
         } catch (err) {
             // Ignore errors on cancel
         }
 
+        // Redirect back with fail status
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get('redirectUrl');
         window.location.href = `${redirectUrl}?status=FAIL&reason=cancelled`;
     }
 
-    // UI Functions (UNCHANGED)
+    // UI Functions
     function renderEmojiGrid() {
         elements.emojiGrid.innerHTML = '';
         
@@ -178,6 +178,7 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
     function clearPattern() {
         selectedPattern = [];
         
+        // Reset all emoji buttons
         document.querySelectorAll('.emoji-btn').forEach(btn => {
             btn.classList.remove('selected');
             btn.disabled = false;
@@ -234,6 +235,7 @@ const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP 
                 elements.resultMessage.textContent = 'Redirecting you back securely...';
                 elements.resultActions.innerHTML = '';
                 
+                // Redirect after brief delay
                 setTimeout(() => {
                     window.location.href = redirectUrl;
                 }, 1500);
