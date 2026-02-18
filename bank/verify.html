@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Verifying</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .verify-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 3rem;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .spinner-container {
+            margin-bottom: 2rem;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #38a169;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verify-card h1 {
+            color: #1a365d;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .verify-card p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-box {
+            background: #f7fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-label {
+            font-size: 0.75rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .status-value {
+            font-family: monospace;
+            font-size: 0.875rem;
+            color: #2d3748;
+            word-break: break-all;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-success {
+            color: #38a169;
+        }
+
+        .result-fail {
+            color: #e53e3e;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.875rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2f855a;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+            margin-left: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .error-details {
+            background: #fed7d7;
+            border: 1px solid #fc8181;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+        }
+
+        .error-details strong {
+            color: #c53030;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .verify-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="verify-card" id="verify-card">
+        <!-- Loading State -->
+        <div id="loading-state">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <h1>Verifying Authentication</h1>
+            <p>Please wait while we verify your identity...</p>
+            
+            <div class="status-box">
+                <div class="status-label">Status</div>
+                <div class="status-value" id="status-text">Processing...</div>
+            </div>
+        </div>
+
+        <!-- Success State -->
+        <div id="success-state" class="hidden">
+            <div class="result-icon">✅</div>
+            <h1 class="result-success">Authentication Successful</h1>
+            <p>Your identity has been verified. Redirecting to your dashboard...</p>
+        </div>
+
+        <!-- Fail State -->
+        <div id="fail-state" class="hidden">
+            <div class="result-icon result-fail">❌</div>
+            <h1 class="result-fail">Authentication Failed</h1>
+            <p>We couldn't verify your identity.</p>
+            
+            <div class="error-details" id="error-details">
+                <strong>Error Details</strong>
+                <span id="error-reason">Authentication was cancelled or the visual pattern was incorrect.</span>
+            </div>
+            
+            <div>
+                <a href="index.html" class="btn btn-primary">Try Again</a>
+                <a href="#" class="btn btn-secondary" onclick="alert('Contact support at 1-800-SECURE')">Contact Support</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Parse URL parameters
+            const params = new URLSearchParams(window.location.search);
+            const status = params.get('status');
+            const token = params.get('token');
+            const userId = params.get('userId');
+            const reason = params.get('reason');
+
+            // Update status display
+            const statusText = document.getElementById('status-text');
+            
+            function showState(state) {
+                document.getElementById('loading-state').classList.add('hidden');
+                document.getElementById('success-state').classList.add('hidden');
+                document.getElementById('fail-state').classList.add('hidden');
+                document.getElementById(state + '-state').classList.remove('hidden');
+            }
+
+            // Process authentication result
+            if (status === 'PASS' && token) {
+                statusText.textContent = 'Token verified. Access granted.';
+                
+                // Simulate token verification delay
+                setTimeout(() => {
+                    showState('success');
+                    
+                    // Store session (in real app, use secure HTTP-only cookies)
+                    sessionStorage.setItem('authToken', token);
+                    sessionStorage.setItem('userId', userId);
+                    sessionStorage.setItem('authTime', Date.now());
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }, 1000);
+                
+            } else if (status === 'FAIL') {
+                statusText.textContent = 'Authentication failed.';
+                
+                setTimeout(() => {
+                    showState('fail');
+                    
+                    const errorReason = document.getElementById('error-reason');
+                    if (reason === 'cancelled') {
+                        errorReason.textContent = 'Authentication was cancelled by user.';
+                    } else if (reason === 'timeout') {
+                        errorReason.textContent = 'Authentication session timed out.';
+                    } else {
+                        errorReason.textContent = 'Visual pattern was incorrect or maximum attempts exceeded.';
+                    }
+                }, 800);
+                
+            } else {
+                // No status parameter - invalid access
+                statusText.textContent = 'Invalid authentication response.';
+                
+                setTimeout(() => {
+                    showState('fail');
+                    document.getElementById('error-reason').textContent = 
+                        'Invalid or missing authentication parameters.';
+                }, 800);
+            }
+        })();
+    </script>
+</body>
+</html>

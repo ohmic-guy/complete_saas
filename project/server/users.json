@@ -1,0 +1,18 @@
+[
+  {
+    "userId": "U123",
+    "username": "demo_user",
+    "visualSecret": ["🍎", "🎧", "🔥"],
+    "createdAt": "2024-01-15T10:30:00Z",
+    "lastLogin": null,
+    "status": "active"
+  },
+  {
+    "userId": "U456",
+    "username": "test_user",
+    "visualSecret": ["🚀", "🌟", "💎"],
+    "createdAt": "2024-02-01T14:22:00Z",
+    "lastLogin": null,
+    "status": "active"
+  }
+]

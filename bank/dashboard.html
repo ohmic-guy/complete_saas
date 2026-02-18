@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        /* Header */
+        .header {
+            background: #1a365d;
+            color: white;
+            padding: 0 2rem;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #38a169;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .notification-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #e53e3e;
+            color: white;
+            font-size: 0.625rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .header-nav a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 1rem 0;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .header-nav a:hover,
+        .header-nav a.active {
+            color: white;
+            border-bottom-color: #38a169;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+        }
+
+        .auth-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            color: #1a365d;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-action {
+            color: #38a169;
+            font-size: 0.875rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .card-action:hover {
+            text-decoration: underline;
+        }
+
+        /* Account Card */
+        .account-balance {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a365d;
+            margin-bottom: 0.5rem;
+        }
+
+        .account-number {
+            color: #718096;
+            font-size: 0.875rem;
+            font-family: monospace;
+        }
+
+        .account-type {
+            display: inline-block;
+            background: #ebf8ff;
+            color: #2c5282;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            border-color: #38a169;
+            background: #f0fff4;
+        }
+
+        .action-btn span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn p {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        /* Transactions */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 0.5rem;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .transaction-details h4 {
+            font-size: 0.875rem;
+            color: #2d3748;
+        }
+
+        .transaction-details p {
+            font-size: 0.75rem;
+            color: #718096;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .transaction-amount.credit {
+            color: #38a169;
+        }
+
+        .transaction-amount.debit {
+            color: #e53e3e;
+        }
+
+        /* Security Status */
+        .security-status {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f0fff4;
+            border-radius: 0.5rem;
+            border-left: 4px solid #38a169;
+        }
+
+        .status-item.warning {
+            background: #fffaf0;
+            border-left-color: #dd6b20;
+        }
+
+        .status-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .status-value {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #38a169;
+        }
+
+        .status-item.warning .status-value {
+            color: #dd6b20;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a365d;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.875rem;
+            margin-top: 2rem;
+        }
+
+        /* Logout Overlay */
+        .logout-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logout-overlay.active {
+            display: flex;
+        }
+
+        .logout-modal {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            max-width: 350px;
+        }
+
+        .logout-modal h2 {
+            margin-bottom: 1rem;
+            color: #1a365d;
+        }
+
+        .logout-modal p {
+            color: #718096;
+            margin-bottom: 1.5rem;
+        }
+
+        .logout-modal .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            margin: 0 0.5rem;
+        }
+
+        .btn-confirm {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        @media (max-width: 768px) {
+            .header-nav {
+                display: none;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="logo">
+                <div class="logo-icon">🏦</div>
+                <span>SecureBank</span>
+            </div>
+            <div class="user-menu">
+                <button class="notification-btn">
+                    🔔
+                    <span class="notification-badge">2</span>
+                </button>
+                <div class="user-profile" onclick="showLogout()">
+                    <div class="user-avatar" id="user-initials">JD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">John Doe</div>
+                        <div class="user-role">Personal Account</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Accounts</a>
+            <a href="#">Transfers</a>
+            <a href="#">Payments</a>
+            <a href="#">Cards</a>
+            <a href="#">Settings</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h1>Welcome back, <span id="welcome-name">John</span>!</h1>
+                <p>Last login: <span id="last-login">Today at 10:30 AM via VisualAuth</span></p>
+            </div>
+            <div class="auth-badge">
+                <span>✅</span>
+                <span>VisualAuth Verified</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Account Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span>💳</span>
+                        Primary Account
+                    </h3>
+                    <a href="#" class="card-action">View Details →</a>
+                </div>
+                <div class="account-balance">$24,562.80</div>
+                <div class="account-number">**** **** **** 4521</div>
+                <span class="account-type">CHECKING ACCOUNT</span>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span>⚡</span>
+                        Quick Actions
+                    </h3>
+                </div>
+                <div class="quick-actions">
+                    <div class="action-btn" onclick="alert('Transfer feature coming soon')">
+                        <span>💸</span>
+                        <p>Transfer</p>
+                    </div>
+                    <div class="action-btn" onclick="alert('Pay Bills feature coming soon')">
+                        <span>📄</span>
+                        <p>Pay Bills</p>
+                    </div>
+                    <div class="action-btn" onclick="alert('Deposit feature coming soon')">
+                        <span>📷</span>
+                        <p>Deposit</p>
+                    </div>
+                    <div class="action-btn" onclick="alert('Statements feature coming soon')">
+                        <span>📊</span>
+                        <p>Statements</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span>📋</span>
+                        Recent Transactions
+                    </h3>
+                    <a href="#" class="card-action">View All →</a>
+                </div>
+                <div class="transaction-list">
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon">🛒</div>
+                            <div class="transaction-details">
+                                <h4>Grocery Store</h4>
+                                <p>Today, 9:30 AM</p>
+                            </div>
+                        </div>
+                        <span class="transaction-amount debit">-$127.50</span>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon">💰</div>
+                            <div class="transaction-details">
+                                <h4>Salary Deposit</h4>
+                                <p>Yesterday</p>
+                            </div>
+                        </div>
+                        <span class="transaction-amount credit">+$5,200.00</span>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon">⛽</div>
+                            <div class="transaction-details">
+                                <h4>Gas Station</h4>
+                                <p>Yesterday</p>
+                            </div>
+                        </div>
+                        <span class="transaction-amount debit">-$45.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span>🛡️</span>
+                        Security Status
+                    </h3>
+                    <a href="#" class="card-action">Manage →</a>
+                </div>
+                <div class="security-status">
+                    <div class="status-item">
+                        <span class="status-label">
+                            <span>🔐</span>
+                            VisualAuth Enabled
+                        </span>
+                        <span class="status-value">Active</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">
+                            <span>📱</span>
+                            Two-Factor Auth
+                        </span>
+                        <span class="status-value">Enabled</span>
+                    </div>
+                    <div class="status-item warning">
+                        <span class="status-label">
+                            <span>🔑</span>
+                            Password Age
+                        </span>
+                        <span class="status-value">45 days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2024 SecureBank. Member FDIC. Equal Housing Lender. | <a href="#" style="color: inherit;">Privacy</a> | <a href="#" style="color: inherit;">Terms</a></p>
+    </footer>
+
+    <!-- Logout Modal -->
+    <div class="logout-overlay" id="logout-overlay">
+        <div class="logout-modal">
+            <h2>Sign Out?</h2>
+            <p>Are you sure you want to sign out of your account?</p>
+            <button class="btn btn-cancel" onclick="hideLogout()">Cancel</button>
+            <button class="btn btn-confirm" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Check authentication
+            const token = sessionStorage.getItem('authToken');
+            const userId = sessionStorage.getItem('userId');
+            const authTime = sessionStorage.getItem('authTime');
+
+            // If no token or session expired (30 min), redirect to login
+            if (!token || !userId || (Date.now() - parseInt(authTime)) > 30 * 60 * 1000) {
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update user info based on userId
+            const userNames = {
+                'U123': { name: 'John Doe', first: 'John', initials: 'JD' },
+                'U456': { name: 'Jane Smith', first: 'Jane', initials: 'JS' }
+            };
+
+            const user = userNames[userId] || { name: 'User', first: 'User', initials: 'U' };
+            
+            document.getElementById('user-name').textContent = user.name;
+            document.getElementById('welcome-name').textContent = user.first;
+            document.getElementById('user-initials').textContent = user.initials;
+        })();
+
+        function showLogout() {
+            document.getElementById('logout-overlay').classList.add('active');
+        }
+
+        function hideLogout() {
+            document.getElementById('logout-overlay').classList.remove('active');
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Close modal on overlay click
+        document.getElementById('logout-overlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideLogout();
+            }
+        });
+    </script>
+</body>
+</html>
