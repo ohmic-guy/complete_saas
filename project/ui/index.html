@@ -3,98 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VisualAuth - Secure Authentication</title>
+    <title>VisualAuth | Secure Authentication</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="auth-container">
-        <header class="auth-header">
-            <div class="logo">
-                <span class="logo-icon">🔐</span>
-                <span class="logo-text">VisualAuth</span>
-            </div>
-            <div class="security-badge">
-                <span class="badge-icon">🛡️</span>
-                <span>Bank-Grade Security</span>
-            </div>
-        </header>
+    <div class="container">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen">
+            <div class="spinner"></div>
+            <p>Initializing secure session...</p>
+        </div>
 
-        <main class="auth-main">
-            <div id="loading-screen" class="screen">
-                <div class="spinner"></div>
-                <p>Initializing secure session...</p>
-            </div>
+        <!-- Error Screen -->
+        <div id="error-screen" class="screen hidden">
+            <div class="error-icon">⚠️</div>
+            <h2>Authentication Error</h2>
+            <p id="error-message">Something went wrong</p>
+            <button class="btn btn-primary" onclick="window.close()">Close</button>
+        </div>
 
-            <div id="error-screen" class="screen hidden">
-                <div class="error-icon">⚠️</div>
-                <h2>Session Error</h2>
-                <p id="error-message">Invalid or expired session</p>
-                <button id="close-btn" class="btn btn-primary">Close</button>
+        <!-- Auth Screen -->
+        <div id="auth-screen" class="screen hidden">
+            <div class="header">
+                <div class="logo">🔐 VisualAuth</div>
+                <div class="badge">SECURE GATEWAY</div>
             </div>
 
-            <div id="auth-screen" class="screen hidden">
-                <div class="auth-info">
-                    <h1>Visual Authentication</h1>
-                    <p class="subtitle">Select your secret pattern in order</p>
-                    <div class="timer">
-                        <span class="timer-icon">⏱️</span>
-                        <span id="countdown">60</span>s remaining
-                    </div>
+            <div class="user-info">
+                <p>Authenticating: <strong id="username">Loading...</strong></p>
+                <div class="timer">⏱️ <span id="countdown">60</span>s remaining</div>
+            </div>
+
+            <div class="section-title">
+                <h3>Enter Your Visual Pattern</h3>
+                <p>Select 3 emojis in your secret order</p>
+            </div>
+
+            <div class="emoji-grid" id="emoji-grid"></div>
+
+            <div class="pattern-display">
+                <div class="slots">
+                    <div class="slot" id="slot1"></div>
+                    <div class="slot" id="slot2"></div>
+                    <div class="slot" id="slot3"></div>
                 </div>
+                <button class="btn btn-secondary" id="clear-pattern">Clear</button>
+            </div>
 
-                <div class="pattern-display">
-                    <div class="pattern-slots">
-                        <div class="slot" data-index="0"></div>
-                        <div class="slot" data-index="1"></div>
-                        <div class="slot" data-index="2"></div>
-                    </div>
-                    <button id="clear-pattern" class="btn btn-text">Clear</button>
-                </div>
+            <button class="btn btn-primary btn-full" id="verify-btn" disabled>Verify Pattern</button>
+            
+            <button class="btn btn-text" id="cancel-btn">Cancel</button>
 
-                <div class="emoji-grid" id="emoji-grid">
-                    <!-- Emojis loaded dynamically -->
-                </div>
+            <div class="divider">
+                <span>OR</span>
+            </div>
 
-                <div class="auth-actions">
-                    <button id="verify-btn" class="btn btn-primary btn-large" disabled>
-                        Verify Pattern
+            <div class="biometric-section">
+                <h3>Authenticate with Biometrics</h3>
+                <div class="biometric-buttons">
+                    <button class="bio-btn" id="fingerprint-btn">
+                        <span class="bio-icon">🖐️</span>
+                        <span class="bio-label">Fingerprint</span>
+                        <span class="bio-status" id="fp-status"></span>
                     </button>
-                    <button id="cancel-btn" class="btn btn-secondary">
-                        Cancel Authentication
+                    <button class="bio-btn" id="face-btn">
+                        <span class="bio-icon">😊</span>
+                        <span class="bio-label">Face ID</span>
+                        <span class="bio-status" id="face-status"></span>
                     </button>
                 </div>
-
-                <div class="alt-methods">
-                    <p>Or authenticate with:</p>
-                    <div class="method-buttons">
-                        <button class="btn btn-method" id="fingerprint-btn">
-                            <span>👆</span>
-                            Fingerprint
-                        </button>
-                        <button class="btn btn-method" id="face-btn">
-                            <span>😊</span>
-                            Face ID
-                        </button>
-                    </div>
-                </div>
+                <p class="bio-hint" id="bio-hint">First time? Click to register</p>
             </div>
+        </div>
 
-            <div id="result-screen" class="screen hidden">
-                <div id="result-icon"></div>
-                <h2 id="result-title"></h2>
-                <p id="result-message"></p>
-                <div id="result-actions"></div>
-            </div>
-        </main>
-
-        <footer class="auth-footer">
-            <div class="security-indicators">
-                <span>🔒 TLS 1.3 Encrypted</span>
-                <span>✓ ISO 27001 Certified</span>
-                <span>✓ SOC 2 Compliant</span>
-            </div>
-            <p class="copyright">© 2024 VisualAuth SaaS. All rights reserved.</p>
-        </footer>
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen hidden">
+            <div id="result-icon" class="result-icon"></div>
+            <h2 id="result-title"></h2>
+            <p id="result-message"></p>
+            <div id="result-actions"></div>
+        </div>
     </div>
 
     <script src="app.js"></script>

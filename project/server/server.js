@@ -3,44 +3,47 @@ const session = require('express-session');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const cors = require('cors');
 
 const app = express();
 const PORT = 3000;
 
-// Middleware
+const usersPath = path.join(__dirname, 'users.json');
+
+app.use(cors({
+  origin: true,
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../ui')));
 
-// Session configuration - 60 second expiry, single-use
 app.use(session({
   secret: crypto.randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 60000, // 60 seconds
+    maxAge: 60000,
     httpOnly: true,
-    secure: false // Set to true in production with HTTPS
+    secure: false,
+    sameSite: 'lax'
   },
   name: 'authSess.id'
 }));
 
-// Rate limiting storage
 const rateLimitStore = new Map();
-const RATE_LIMIT_WINDOW = 60000; // 1 minute
-const RATE_LIMIT_MAX = 5; // 5 attempts per window
+const biometricStore = new Map();
+const RATE_LIMIT_WINDOW = 60000;
+const RATE_LIMIT_MAX = 5;
 
-// Load users database
-const usersPath = path.join(__dirname, 'users.json');
 function loadUsers() {
   return JSON.parse(fs.readFileSync(usersPath, 'utf8'));
 }
 
-// Hash function for visual secrets
 function hashSecret(secret) {
   return crypto.createHash('sha256').update(secret).digest('hex');
 }
 
-// Rate limiting middleware
 function rateLimit(req, res, next) {
   const clientId = req.ip || req.connection.remoteAddress;
   const now = Date.now();
@@ -68,7 +71,6 @@ function rateLimit(req, res, next) {
   next();
 }
 
-// Cleanup expired rate limit entries
 setInterval(() => {
   const now = Date.now();
   for (const [key, value] of rateLimitStore.entries()) {
@@ -78,9 +80,6 @@ setInterval(() => {
   }
 }, 60000);
 
-// Routes
-
-// Initialize authentication session
 app.post('/api/auth/init', (req, res) => {
   const { userId, redirectUrl } = req.body;
   
@@ -95,7 +94,6 @@ app.post('/api/auth/init', (req, res) => {
     return res.status(404).json({ error: 'User not found' });
   }
   
-  // Initialize session
   req.session.authRequest = {
     userId: userId,
     redirectUrl: redirectUrl,
@@ -111,20 +109,17 @@ app.post('/api/auth/init', (req, res) => {
   });
 });
 
-// Get available emojis for the grid
 app.get('/api/auth/emojis', (req, res) => {
   const emojis = [
     '🍎', '🎧', '🔥', '🌟', '🚀', '💎', '🎮', '🎨',
     '🎯', '🔐', '⚡', '🌙', '☀️', '🌊', '🔮', '🎪'
   ];
   
-  // Shuffle emojis for random grid
   const shuffled = [...emojis].sort(() => Math.random() - 0.5);
   
   res.json({ emojis: shuffled });
 });
 
-// Verify visual password
 app.post('/api/auth/verify', rateLimit, (req, res) => {
   const { pattern } = req.body;
   
@@ -155,7 +150,6 @@ app.post('/api/auth/verify', rateLimit, (req, res) => {
     return res.status(404).json({ error: 'User not found' });
   }
   
-  // Hash the submitted pattern and compare
   const submittedHash = hashSecret(pattern.join(''));
   const expectedHash = hashSecret(user.visualSecret.join(''));
   
@@ -163,10 +157,7 @@ app.post('/api/auth/verify', rateLimit, (req, res) => {
   
   if (submittedHash === expectedHash) {
     authReq.completed = true;
-    
-    // Generate single-use token
     const token = crypto.randomBytes(32).toString('hex');
-    authReq.token = token;
     
     res.json({
       success: true,
@@ -174,7 +165,6 @@ app.post('/api/auth/verify', rateLimit, (req, res) => {
       redirectUrl: `${authReq.redirectUrl}?status=PASS&token=${token}&userId=${authReq.userId}`
     });
     
-    // Mark session for destruction after response
     setTimeout(() => {
       req.session.destroy();
     }, 1000);
@@ -190,7 +180,6 @@ app.post('/api/auth/verify', rateLimit, (req, res) => {
   }
 });
 
-// Cancel authentication
 app.post('/api/auth/cancel', (req, res) => {
   if (req.session.authRequest) {
     const redirectUrl = req.session.authRequest.redirectUrl;
@@ -204,20 +193,110 @@ app.post('/api/auth/cancel', (req, res) => {
   }
 });
 
-// Verify token (for bank to validate)
-app.post('/api/auth/verify-token', (req, res) => {
-  const { token, userId } = req.body;
-  
-  // In a real implementation, this would verify against a token store
-  // For demo purposes, we accept any well-formed token
-  if (token && token.length === 64 && userId) {
-    res.json({ valid: true, userId: userId });
-  } else {
-    res.json({ valid: false });
+// DUMMY BIOMETRIC ROUTES - Always succeed for demo
+
+app.post('/api/auth/biometric/register-options', (req, res) => {
+  if (!req.session.authRequest) {
+    return res.status(401).json({ error: 'No active session' });
   }
+
+  // Return dummy WebAuthn-compatible options
+  const challenge = crypto.randomBytes(32).toString('base64url');
+  req.session.biometricChallenge = challenge;
+  
+  res.json({
+    challenge: challenge,
+    rp: {
+      name: 'VisualAuth SaaS',
+      id: 'localhost'
+    },
+    user: {
+      id: Buffer.from(req.session.authRequest.userId).toString('base64url'),
+      name: req.session.authRequest.userId,
+      displayName: req.session.authRequest.userId
+    },
+    pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+    authenticatorSelection: {
+      authenticatorAttachment: 'platform',
+      userVerification: 'required'
+    },
+    attestation: 'none'
+  });
 });
 
-// Health check
+app.post('/api/auth/biometric/register-verify', (req, res) => {
+  if (!req.session.authRequest) {
+    return res.status(401).json({ error: 'No active session' });
+  }
+
+  // Dummy verification - always succeed
+  const userId = req.session.authRequest.userId;
+  biometricStore.set(userId, {
+    registered: true,
+    type: 'fingerprint',
+    timestamp: Date.now()
+  });
+  
+  req.session.biometricChallenge = null;
+  res.json({ success: true, message: 'Biometric registered' });
+});
+
+app.post('/api/auth/biometric/auth-options', (req, res) => {
+  if (!req.session.authRequest) {
+    return res.status(401).json({ error: 'No active session' });
+  }
+
+  const challenge = crypto.randomBytes(32).toString('base64url');
+  req.session.biometricChallenge = challenge;
+  
+  res.json({
+    challenge: challenge,
+    allowCredentials: [{
+      id: crypto.randomBytes(16).toString('base64url'),
+      type: 'public-key',
+      transports: ['internal']
+    }],
+    userVerification: 'required'
+  });
+});
+
+app.post('/api/auth/biometric/auth-verify', (req, res) => {
+  if (!req.session.authRequest) {
+    return res.status(401).json({ error: 'No active session' });
+  }
+
+  // Dummy verification - always succeed
+  const authReq = req.session.authRequest;
+  authReq.completed = true;
+  const token = crypto.randomBytes(32).toString('hex');
+  
+  req.session.biometricChallenge = null;
+  
+  res.json({
+    success: true,
+    status: 'PASS',
+    redirectUrl: `${authReq.redirectUrl}?status=PASS&token=${token}&userId=${authReq.userId}`
+  });
+
+  setTimeout(() => {
+    req.session.destroy();
+  }, 1000);
+});
+
+app.get('/api/auth/biometric/status', (req, res) => {
+  if (!req.session.authRequest) {
+    return res.status(401).json({ error: 'No active session' });
+  }
+
+  const userId = req.session.authRequest.userId;
+  const hasBiometric = biometricStore.has(userId);
+  
+  res.json({ 
+    registered: hasBiometric,
+    methods: hasBiometric ? ['fingerprint', 'face'] : []
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'healthy', service: 'VisualAuth SaaS' });
 });

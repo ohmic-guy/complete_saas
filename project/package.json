@@ -1,23 +1,14 @@
 {
   "name": "visualauth-saas",
   "version": "1.0.0",
-  "description": "Bank-grade visual authentication SaaS",
+  "description": "Bank-grade visual authentication SaaS with biometric support",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
-    "dev": "node server/server.js"
+    "start": "node server/server.js"
   },
   "dependencies": {
-    "cors": "^2.8.6",
     "express": "^4.18.2",
-    "express-session": "^1.17.3"
-  },
-  "keywords": [
-    "authentication",
-    "visual-password",
-    "security",
-    "saas"
-  ],
-  "author": "SecureBank Demo",
-  "license": "MIT"
+    "express-session": "^1.17.3",
+    "cors": "^2.8.5"
+  }
 }
