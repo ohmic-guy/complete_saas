@@ -1,4 +1,6 @@
 // VisualAuth SaaS - Client Application
+const API_BASE = 'http://10.180.252.13:3000';  // <-- CHANGE TO YOUR SaaS PC IP (no trailing space!)
+
 (function() {
     'use strict';
 
@@ -8,7 +10,7 @@
     let countdownInterval = null;
     let emojis = [];
 
-    // DOM Elements
+    // DOM Elements (same as before)
     const screens = {
         loading: document.getElementById('loading-screen'),
         error: document.getElementById('error-screen'),
@@ -35,7 +37,6 @@
 
     // Initialize
     function init() {
-        // Parse URL parameters
         const params = new URLSearchParams(window.location.search);
         const userId = params.get('userId');
         const redirectUrl = params.get('redirectUrl');
@@ -45,10 +46,7 @@
             return;
         }
 
-        // Initialize session
         initializeSession(userId, redirectUrl);
-
-        // Bind events
         bindEvents();
     }
 
@@ -61,13 +59,14 @@
         elements.faceBtn.addEventListener('click', stubBiometric);
     }
 
-    // API Calls
+    // API Calls - ONLY THESE FUNCTIONS CHANGED
     async function initializeSession(userId, redirectUrl) {
         try {
-            const response = await fetch('/api/auth/init', {
+            const response = await fetch(`${API_BASE}/api/auth/init`, {  // <-- CHANGED: added ${API_BASE}
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId, redirectUrl })
+                body: JSON.stringify({ userId, redirectUrl }),
+                credentials: 'include'  // <-- ADDED
             });
 
             const data = await response.json();
@@ -87,7 +86,7 @@
 
     async function loadEmojis() {
         try {
-            const response = await fetch('/api/auth/emojis');
+            const response = await fetch(`${API_BASE}/api/auth/emojis`);  // <-- CHANGED: added ${API_BASE}
             const data = await response.json();
             emojis = data.emojis;
             renderEmojiGrid();
@@ -103,10 +102,11 @@
         elements.verifyBtn.textContent = 'Verifying...';
 
         try {
-            const response = await fetch('/api/auth/verify', {
+            const response = await fetch(`${API_BASE}/api/auth/verify`, {  // <-- CHANGED: added ${API_BASE}
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ pattern: selectedPattern })
+                body: JSON.stringify({ pattern: selectedPattern }),
+                credentials: 'include'  // <-- ADDED
             });
 
             const data = await response.json();
@@ -123,21 +123,21 @@
 
     async function cancelAuth() {
         try {
-            await fetch('/api/auth/cancel', {
+            await fetch(`${API_BASE}/api/auth/cancel`, {  // <-- CHANGED: added ${API_BASE}
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'  // <-- ADDED
             });
         } catch (err) {
             // Ignore errors on cancel
         }
 
-        // Redirect back with fail status
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get('redirectUrl');
         window.location.href = `${redirectUrl}?status=FAIL&reason=cancelled`;
     }
 
-    // UI Functions
+    // UI Functions (UNCHANGED)
     function renderEmojiGrid() {
         elements.emojiGrid.innerHTML = '';
         
@@ -178,7 +178,6 @@
     function clearPattern() {
         selectedPattern = [];
         
-        // Reset all emoji buttons
         document.querySelectorAll('.emoji-btn').forEach(btn => {
             btn.classList.remove('selected');
             btn.disabled = false;
@@ -235,7 +234,6 @@
                 elements.resultMessage.textContent = 'Redirecting you back securely...';
                 elements.resultActions.innerHTML = '';
                 
-                // Redirect after brief delay
                 setTimeout(() => {
                     window.location.href = redirectUrl;
                 }, 1500);
